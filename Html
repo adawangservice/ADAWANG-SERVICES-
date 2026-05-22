@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADAWANG - Premium Live Chat Widget</title>
+    <!-- Google Fonts: Inter untuk teks modern, Cormorant Garamond untuk sentuhan premium Serif -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght=0,600;1,400&family=Inter:wght=300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0B0F19;
+            --panel-bg: rgba(18, 24, 38, 0.95);
+            --gold-primary: #D4AF37;
+            --gold-glow: rgba(212, 175, 55, 0.3);
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --border-color: rgba(212, 175, 55, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #030712;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #111827 0%, #030712 100%);
+        }
+
+        /* Container Utama Chat Widget */
+        .chat-widget {
+            width: 380px;
+            height: 600px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 40px var(--gold-glow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            backdrop-filter: blur(20px);
+        }
+
+        /* Header Premium */
+        .chat-header {
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(20, 27, 43, 0.9), rgba(11, 15, 25, 0.9));
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-container {
+            position: relative;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid var(--gold-primary);
+            background: #111827;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--gold-primary);
+            box-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #10B981;
+            border: 2px solid var(--bg-dark);
+            border-radius: 50%;
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .brand-text h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            color: var(--gold-primary);
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .brand-text p {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .header-actions svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text-muted);
+            cursor: pointer;
+            transition: fill 0.3s;
+        }
+
+        .header-actions svg:hover {
+            fill: var(--gold-primary);
+        }
+
+        /* Ruangan Mesej (Sembang) */
+        .chat-body {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Sistem Scrollbar Custom */
+        .chat-body::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-body::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        .message.bot {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-main);
+            border-top-left-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            align-self: flex-start;
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #9A7B1C, #D4AF37);
+            color: #030712;
+            border-top-right-radius: 4px;
+            font-weight: 500;
+            align-self: flex-end;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .time {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: block;
+        }
+        .user .time {
+            color: rgba(3, 7, 18, 0.6);
+            text-align: right;
+        }
+
+        /* Input Area */
+        .chat-footer {
+            padding: 20px;
+            background: rgba(11, 15, 25, 0.95);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .input-container {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            border-radius: 14px;
+            padding: 4px 8px 4px 16px;
+            transition: all 0.3s;
+        }
+
+        .input-container:focus-within {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.1);
+        }
+
+        .input-container input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: 13.5px;
+            padding: 10px 0;
+        }
+
+        .input-container input::placeholder {
+            color: #4B5563;
+        }
+
+        .send-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .send-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--gold-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-widget">
+        <!-- Header -->
+        <div class="chat-header">
+            <div class="brand-info">
+                <div class="avatar-container">
+                    <div class="avatar">A</div>
+                    <div class="status-dot"></div>
+                </div>
+                <div class="brand-text">
+                    <h1>ADAWANG</h1>
+                    <p>Sokongan Elit & Eksklusif</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <!-- Icon Tiga Titik Premium -->
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Mesej (Flow Sembang) -->
+        <div class="chat-body" id="chatBody">
+            <div class="message bot">
+                Selamat datang ke talian eksklusif <strong>ADAWANG</strong>. Bagaimana saya boleh membimbing urusan anda hari ini?
+                <span class="time">10:00 AM</span>
+            </div>
+        </div>
+
+        <!-- Ruang Input -->
+        <div class="chat-footer">
+            <div class="input-container">
+                <input type="text" id="chatInput" placeholder="Tulis mesej eksklusif anda..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMessage()">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const chatBody = document.getElementById('chatBody');
+            const messageText = input.value.trim();
+
+            if (messageText === '') return;
+
+            // Masa Sekarang
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            minutes = minutes < 10 ? '0'+minutes : minutes;
+            const timeString = hours + ':' + minutes + ' ' + ampm;
+
+            // Mesej User
+            const userMessageDiv = document.createElement('div');
+            userMessageDiv.className = 'message user';
+            userMessageDiv.innerHTML = messageText + `<span class="time">${timeString}</span>`;
+            chatBody.appendChild(userMessageDiv);
+
+            // Bersihkan Input
+            input.value = '';
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            // Simulasi Balasan Bot Premium Automatik selepas 1 saat
+            setTimeout(() => {
+                const botMessageDiv = document.createElement('div');
+                botMessageDiv.className = 'message bot';
+                botMessageDiv.innerHTML = `Terima kasih kerana menghubungi kami. Perunding peribadi <strong>ADAWANG</strong> akan menyemak mesej anda sebentar lagi.` + `<span class="time">${timeString}</span>`;
+                chatBody.appendChild(botMessageDiv);
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 1000);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+    </script>
+</body>
+</html>
